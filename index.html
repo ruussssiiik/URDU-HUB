@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UrDU Hub — talaba loyihalari va jamoalar</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0c0d10;--card:#15171d;--soft:#1e212a;--line:#2a2e39;--text:#f4f5f7;--muted:#9aa1af;--accent:#ff5a1f;--accent-soft:rgba(255,90,31,.14);--ok:#34d399;color-scheme:dark}
+[data-theme=light]{--bg:#f5f6f8;--card:#fff;--soft:#eef0f4;--line:#dfe2e8;--text:#14161b;--muted:#5d6472;--accent:#d9480f;--accent-soft:rgba(217,72,15,.1);--ok:#047857;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:8px;height:62px}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:900}
+.brand{font-weight:800;margin-right:auto;white-space:nowrap}
+.icon-btn{min-width:38px;height:38px;border-radius:11px;background:var(--soft);font-size:13px;font-weight:700;padding:0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:12px;font-weight:700;font-size:14px;background:var(--soft)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.done{background:transparent;color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.btn.block{width:100%}
+main.wrap{padding-top:22px;padding-bottom:110px}
+.hero h1{font-size:clamp(26px,5vw,42px);line-height:1.12;letter-spacing:-.03em;max-width:18ch;font-weight:850}
+.hero p{color:var(--muted);margin-top:10px;max-width:56ch}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-size:26px;line-height:1.2}
+.stat span{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:15px;margin-bottom:18px;width:max-content}
+nav button{padding:9px 18px;border-radius:11px;font-weight:700;color:var(--muted);font-size:14px}
+nav button[aria-current=page]{background:var(--card);color:var(--text)}
+.field{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px;min-height:44px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,transform .2s}
+@media(hover:hover){.card:hover{border-color:var(--accent);transform:translateY(-3px)}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:8px;background:var(--soft);color:var(--muted)}
+button.chip{font-size:13px;padding:7px 13px;font-weight:700}
+button.chip[aria-pressed=true]{background:var(--accent);color:#fff}
+h3{font-size:17px;line-height:1.3}
+.muted{color:var(--muted);font-size:13px}
+.foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px;border:1px dashed var(--line);border-radius:18px}
+dialog{color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:22px;width:min(540px,100% - 24px);max-height:88dvh;padding:22px;margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+dialog form,.stack{display:flex;flex-direction:column;gap:12px}
+label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:5px}
+.toast{position:fixed;inset:auto;left:50%;bottom:88px;translate:-50% 0;background:var(--text);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;width:max-content;max-width:calc(100% - 32px);z-index:30;margin:0;border:0}
+.author{margin-top:32px;align-items:flex-start;gap:6px}
+.author a{text-decoration:none;margin-top:8px}
+.note{margin-top:16px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 16px}
+.note button{text-decoration:underline;color:var(--muted)}
+@media(max-width:700px){
+  .filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.filters select:last-child{grid-column:1/-1}
+  nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;z-index:20;margin:0;border:1px solid var(--line)}
+  nav button{flex:1;padding:11px 4px}
+  .grid{grid-template-columns:1fr}
+  #addBtn span{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">U</div>
+    <div class="brand">UrDU Hub</div>
+    <button class="icon-btn" id="langBtn"></button>
+    <button class="icon-btn" id="themeBtn"></button>
+    <button class="btn primary" id="addBtn">+ <span data-t="add"></span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 data-t="title"></h1>
+    <p data-t="sub"></p>
+  </section>
+  <div class="stats" id="stats"></div>
+  <nav id="nav"></nav>
+
+  <section id="showcase">
+    <div class="filters">
+      <input class="field" id="search" type="search">
+      <select class="field" id="faculty"></select>
+      <select class="field" id="track"></select>
+      <select class="field" id="sort"></select>
+    </div>
+    <div class="grid" id="projects"></div>
+  </section>
+  <section id="matching" hidden>
+    <div class="chips" id="roles" style="margin-bottom:14px"></div>
+    <div class="grid" id="matches"></div>
+  </section>
+  <section id="cases" hidden>
+    <div class="grid" id="caseList"></div>
+  </section>
+
+  <div class="card author">
+    <div class="muted" data-t="authorTitle"></div>
+    <h3>Ruslan Allakhanov</h3>
+    <div class="muted" data-t="authorInfo"></div>
+    <a class="btn primary" id="contact" href="https://t.me/raaphj" target="_blank" rel="noopener">Telegram: @raaphj</a>
+  </div>
+
+  <div class="note">
+    <span data-t="demo"></span>
+    <button id="resetBtn" data-t="reset"></button>
+  </div>
+</main>
+
+<dialog id="modal"></dialog>
+<div class="toast" id="toast" role="status" popover="manual"></div>
+
+<script>
+const KEY='urdu_hub_v2';
+const FACULTIES=['Iqtisodiyot','Fizika-matematika (IT)','Tabiiy va qishloq xo‘jaligi','Xorijiy filologiya'];
+const TRACKS=['AI & Analytics','EdTech / TWA','AgriTech & Eco','FinTech'];
+const P=(id,title,faculty,track,author,tg,votes,stage,roles,stack,summary,problem,solution)=>({id,title,faculty,track,author,tg,votes,stage,roles,stack,summary,problem,solution});
+const SEED=[
+ P('econ-ai','UrDU EconPulse AI',FACULTIES[0],TRACKS[0],'Ruslan Allakhanov · 242-guruh','@raaphj',148,'MVP',['Frontend/AI','UI/UX Designer'],['Python','LLM Scoring','Economics Model'],'Xorazm kichik biznesi va talaba startaplari uchun AI-prognoz, grant skoringi va iqtisodiy analitika.','Mahalliy tadbirkorlar va talabalar bozor talabini qo‘lda Excelda taxmin qiladi.','Iqtisodiyot + IT jamoasi yaratadigan dashboard risk indeksi va tavsiyalar beradi.'),
+ P('edtech-twa','UrDU MentorFlow',FACULTIES[1],TRACKS[1],'Madina Karimova · 231-guruh','@madina_dev',119,'Pilot',['Economics/Analyst','Marketing'],['Telegram Web App','Node.js','Match Engine'],'Telegram mini-ilovasi: kurs ishlari, grantlar va hakaton jamoalarini moslashtiradi.','Telegram guruhlarida e’lonlar va portfolio havolalari tez ko‘milib ketadi.','Strukturaviy profil kartochkalari va tezkor taklif tizimi.'),
+ P('agritech','Xorazm AgroSense 3D',FACULTIES[2],TRACKS[2],'Javohir Rustamov · 251-guruh','@agro_javo',96,'Prototype',['Frontend/AI','Economics/Analyst','Marketing'],['LoRaWAN','GeoJSON','Eco Analytics'],'Tuproq namligi, sho‘rlanish va suv sarfini ko‘rsatuvchi IoT sensor paneli.','Sug‘orish mavsumida suv isrof bo‘ladi va hosildorlik pasayadi.','Sensor ma’lumotlarini xaritaga tushiradi va fermerga ogohlantirish yuboradi.'),
+ P('grantradar','GrantRadar UZ',FACULTIES[0],TRACKS[3],'Aziza Sobirova · 242-guruh','@aziza_fin',84,'Idea',['UI/UX Designer','Marketing'],['Web','Bot','Notion'],'Talabalar uchun stipendiya, tanlov va akseleratorlar trekeri.','Muddatlar va hujjat talablari turli saytlarga sochilgan.','Avto-checklist va Telegram eslatmalari bilan shaxsiy grant kalendari.')
+];
+const CASES=[
+ {id:'case-1',org:'UrDU Iqtisodiyot kafedrasi',title:'Talabalar bandligi va amaliyot reytingi dashboardi',pay:'Grant / Sertifikat',time:{uz:'8 hafta',ru:'8 недель'},tags:['Analytics','SQL','Reporting']},
+ {id:'case-2',org:'KhivaPay FinTech',title:'QR-to‘lovlar bo‘yicha yoshlar segmenti tahlili',pay:'2 500 000 UZS / oy',time:{uz:'3 oy',ru:'3 месяца'},tags:['Economics','Growth','UX']},
+ {id:'case-3',org:'Xorazm EcoTech Hub',title:'Agrosensor ma’lumotlari uchun Telegram bot MVP',pay:'Stipendiya + Job offer',time:{uz:'6 hafta',ru:'6 недель'},tags:['Telegram Bot','Python','IoT']}
+];
+const T={
+uz:{authorTitle:'Loyiha muallifi',authorInfo:'Iqtisodiyot fakulteti · 3-kurs · 242-guruh',add:'Loyiha qo‘shish',title:'G‘oyangizga jamoa toping',sub:'UrDU talabalarining loyihalari, ochiq rollar va amaliyot keyslari bir joyda.',showcase:'Loyihalar',matching:'Jamoa',cases:'Keyslar',stProjects:'loyiha',stRoles:'ochiq rol',stCases:'keys',search:'Loyiha, muallif yoki texnologiya…',allFac:'Barcha fakultetlar',allTracks:'Barcha yo‘nalishlar',allRoles:'Barcha rollar',top:'Eng ko‘p ovoz',fresh:'Eng yangi',details:'Batafsil',join:'Qo‘shilish',joined:'Yuborildi ✓',apply:'Ariza topshirish',empty:'Hech narsa topilmadi. Filtrlarni o‘zgartiring.',problem:'Muammo',solution:'Yechim',openRoles:'Ochiq rollar',close:'Yopish',cancel:'Bekor qilish',publish:'Nashr etish',send:'Yuborish',newProject:'Yangi loyiha',name:'Loyiha nomi',fac:'Fakultet',trackL:'Yo‘nalish',author:'Muallif va guruh',roles:'Kerakli rollar (vergul bilan)',link:'Portfolio havolasi',demo:'Demo versiya: namunaviy ma’lumotlar, o‘zgarishlar faqat shu qurilmada saqlanadi.',reset:'Demoni tiklash',resetQ:'Barcha o‘zgarishlar o‘chirilsinmi?',saved:'So‘rov saqlandi (demo)',published:'Loyiha qo‘shildi',vote:'Ovoz berish'},
+ru:{authorTitle:'Автор проекта',authorInfo:'Экономический факультет · 3 курс · группа 242',add:'Добавить проект',title:'Найдите команду для своей идеи',sub:'Проекты студентов УрГУ, открытые роли и кейсы для стажировки в одном месте.',showcase:'Проекты',matching:'Команда',cases:'Кейсы',stProjects:'проектов',stRoles:'открытых ролей',stCases:'кейсов',search:'Проект, автор или технология…',allFac:'Все факультеты',allTracks:'Все направления',allRoles:'Все роли',top:'Больше голосов',fresh:'Новые',details:'Подробнее',join:'Вступить',joined:'Отправлено ✓',apply:'Подать заявку',empty:'Ничего не найдено. Измените фильтры.',problem:'Проблема',solution:'Решение',openRoles:'Открытые роли',close:'Закрыть',cancel:'Отмена',publish:'Опубликовать',send:'Отправить',newProject:'Новый проект',name:'Название проекта',fac:'Факультет',trackL:'Направление',author:'Автор и группа',roles:'Нужные роли (через запятую)',link:'Ссылка на портфолио',demo:'Демо-версия: данные примерные, изменения сохраняются только на этом устройстве.',reset:'Сбросить демо',resetQ:'Удалить все изменения?',saved:'Запрос сохранён (демо)',published:'Проект добавлен',vote:'Проголосовать'}
+};
+
+const tg=window.Telegram?.WebApp;
+const inTg=!!tg?.initData;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fresh=()=>({lang:'uz',theme:inTg?tg.colorScheme:'dark',tab:'showcase',mine:[],votes:[],joined:[],applied:[]});
+let state=fresh();
+try{state={...state,...JSON.parse(localStorage.getItem(KEY))}}catch{}
+const filter={q:'',faculty:'',track:'',role:'',sort:'top'};
+const t=k=>T[state.lang][k];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+const projects=()=>[...state.mine,...SEED];
+const count=p=>p.votes+(state.votes.includes(p.id)?1:0);
+
+function options(el,items,current){
+  el.innerHTML=items.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  el.value=current;
+}
+function joinBtn(p,role){
+  const key=p.id+':'+role, done=state.joined.includes(key);
+  return `<button class="btn ${done?'done':'primary'}" data-join="${esc(key)}" ${done?'disabled':''}>${t(done?'joined':'join')}</button>`;
+}
+
+function renderLists(){
+  const q=filter.q.trim().toLowerCase();
+  let list=projects().filter(p=>(!filter.faculty||p.faculty===filter.faculty)&&(!filter.track||p.track===filter.track)&&(!q||[p.title,p.author,p.summary,...p.stack].join(' ').toLowerCase().includes(q)));
+  if(filter.sort==='top')list.sort((a,b)=>count(b)-count(a));
+  const empty=`<div class="empty">${t('empty')}</div>`;
+  $('projects').innerHTML=list.map(p=>`<article class="card">
+    <div class="row"><span class="tag">${esc(p.track)}</span><span class="muted">${esc(p.stage)}</span></div>
+    <h3>${esc(p.title)}</h3>
+    <div class="muted">${esc(p.faculty)} · ${esc(p.author)}</div>
+    <p>${esc(p.summary)}</p>
+    <div class="chips">${p.stack.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>
+    <div class="row foot">
+      <button class="btn ${state.votes.includes(p.id)?'primary':''}" data-vote="${esc(p.id)}" aria-pressed="${state.votes.includes(p.id)}" aria-label="${t('vote')}">▲ ${count(p)}</button>
+      <button class="btn" data-open="${esc(p.id)}">${t('details')} →</button>
+    </div></article>`).join('')||empty;
+
+  const roles=[...new Set(projects().flatMap(p=>p.roles))];
+  $('roles').innerHTML=['',...roles].map(r=>`<button class="chip" data-role="${esc(r)}" aria-pressed="${filter.role===r}">${esc(r||t('allRoles'))}</button>`).join('');
+  $('matches').innerHTML=projects().flatMap(p=>p.roles.filter(r=>!filter.role||r===filter.role).map(r=>`<article class="card">
+    <span class="tag" style="align-self:flex-start">${esc(r)}</span>
+    <h3>${esc(p.title)}</h3>
+    <div class="muted">${esc(p.author)}${p.tg?' · '+esc(p.tg):''}</div>
+    <div class="foot">${joinBtn(p,r)}</div></article>`)).join('')||empty;
+}
+
+function render(){
+  document.documentElement.lang=state.lang;
+  document.documentElement.dataset.theme=state.theme;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('langBtn').textContent=state.lang==='uz'?'RU':'UZ';
+  $('themeBtn').textContent=state.theme==='dark'?'☀':'☾';
+  $('themeBtn').setAttribute('aria-label','Theme');
+  $('addBtn').setAttribute('aria-label',t('add'));
+  const openRoles=projects().reduce((n,p)=>n+p.roles.length,0);
+  $('stats').innerHTML=[[projects().length,'stProjects'],[openRoles,'stRoles'],[CASES.length,'stCases']].map(([n,k])=>`<div class="stat"><b>${n}</b><span>${t(k)}</span></div>`).join('');
+  $('nav').innerHTML=['showcase','matching','cases'].map(k=>`<button data-tab="${k}" ${state.tab===k?'aria-current="page"':''}>${t(k)}</button>`).join('');
+  ['showcase','matching','cases'].forEach(k=>$(k).hidden=state.tab!==k);
+  $('search').placeholder=t('search');
+  options($('faculty'),[['',t('allFac')],...FACULTIES.map(x=>[x,x])],filter.faculty);
+  options($('track'),[['',t('allTracks')],...TRACKS.map(x=>[x,x])],filter.track);
+  options($('sort'),[['top',t('top')],['new',t('fresh')]],filter.sort);
+  $('caseList').innerHTML=CASES.map(c=>{const done=state.applied.includes(c.id);return `<article class="card">
+    <div class="row"><span class="tag">${esc(c.pay)}</span><span class="muted">${c.time[state.lang]}</span></div>
+    <h3>${esc(c.title)}</h3><div class="muted">${esc(c.org)}</div>
+    <div class="chips">${c.tags.map(x=>`<span class="chip">${x}</span>`).join('')}</div>
+    <div class="foot"><button class="btn block ${done?'done':'primary'}" data-case="${c.id}" ${done?'disabled':''}>${t(done?'joined':'apply')}</button></div></article>`}).join('');
+  renderLists();
+  if(inTg){try{tg.setHeaderColor(state.theme==='dark'?'#0c0d10':'#f5f6f8');tg.setBackgroundColor(state.theme==='dark'?'#0c0d10':'#f5f6f8')}catch{}}
+}
+
+let timer;
+function toast(msg){
+  const el=$('toast');el.textContent=msg;
+  try{el.hidePopover();el.showPopover()}catch{}
+  clearTimeout(timer);timer=setTimeout(()=>{try{el.hidePopover()}catch{}},2500);
+  tg?.HapticFeedback?.notificationOccurred?.('success');
+}
+function openModal(html){
+  const m=$('modal');m.innerHTML=html;
+  if(!m.open)m.showModal();
+  m.scrollTop=0;
+  if(inTg)tg.BackButton?.show();
+}
+const closeBtn=k=>`<button type="button" class="btn" data-close>${t(k)}</button>`;
+
+function openProject(id){
+  const p=projects().find(x=>x.id===id);if(!p)return;
+  openModal(`<div class="stack">
+    <div class="row"><span class="tag">${esc(p.track)}</span><span class="muted">${esc(p.stage)}</span></div>
+    <h2>${esc(p.title)}</h2>
+    <div class="muted">${esc(p.faculty)} · ${esc(p.author)}${p.tg?' · '+esc(p.tg):''}</div>
+    <h3>${t('problem')}</h3><p>${esc(p.problem)}</p>
+    <h3>${t('solution')}</h3><p>${esc(p.solution)}</p>
+    <h3>${t('openRoles')}</h3>
+    ${p.roles.map(r=>`<div class="row"><b>${esc(r)}</b>${joinBtn(p,r)}</div>`).join('')}
+    ${closeBtn('close')}</div>`);
+  $('modal').dataset.project=id;
+}
+function field(key,name,attrs=''){return `<label>${t(key)}<input class="field" name="${name}" required ${attrs}></label>`}
+function select(key,name,list){return `<label>${t(key)}<select class="field" name="${name}">${list.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`}
+
+function openCreate(){
+  openModal(`<form id="createForm"><h2>${t('newProject')}</h2>
+    ${field('name','title','maxlength="60"')}${select('fac','faculty',FACULTIES)}${select('trackL','track',TRACKS)}
+    ${field('author','author','maxlength="60"')}${field('roles','roles','placeholder="Frontend/AI, UI/UX Designer"')}
+    <label>Telegram<input class="field" name="tg" required placeholder="@username" pattern="@[A-Za-z0-9_]{5,32}"></label>
+    <label>${t('problem')}<textarea class="field" name="problem" rows="2" required></textarea></label>
+    <label>${t('solution')}<textarea class="field" name="solution" rows="2" required></textarea></label>
+    <button class="btn primary">${t('publish')}</button>${closeBtn('cancel')}</form>`);
+}
+function openCase(id){
+  const c=CASES.find(x=>x.id===id);
+  openModal(`<form id="caseForm" data-id="${id}"><h2>${esc(c.title)}</h2><div class="muted">${esc(c.org)}</div>
+    <label>Telegram<input class="field" name="tg" required placeholder="@username" pattern="@[A-Za-z0-9_]{5,32}"></label>
+    ${field('link','link','type="url" placeholder="https://"')}
+    <button class="btn primary">${t('send')}</button>${closeBtn('cancel')}</form>`);
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b){if(e.target===$('modal'))$('modal').close();return}
+  const d=b.dataset;
+  if(b.id==='langBtn')state.lang=state.lang==='uz'?'ru':'uz';
+  else if(b.id==='themeBtn')state.theme=state.theme==='dark'?'light':'dark';
+  else if(b.id==='addBtn')return openCreate();
+  else if(b.id==='resetBtn'){if(!confirm(t('resetQ')))return;state=fresh()}
+  else if(d.tab){state.tab=d.tab;tg?.HapticFeedback?.selectionChanged?.()}
+  else if(d.role!==undefined){filter.role=d.role;return renderLists()}
+  else if(d.vote){const i=state.votes.indexOf(d.vote);i<0?state.votes.push(d.vote):state.votes.splice(i,1)}
+  else if(d.open)return openProject(d.open);
+  else if(d.case)return openCase(d.case);
+  else if(d.join){
+    const inModal=$('modal').contains(b);
+    state.joined.push(d.join);save();renderLists();
+    if(inModal)openProject($('modal').dataset.project);
+    return toast(t('saved'));
+  }
+  else if(d.close!==undefined)return $('modal').close();
+  else return;
+  save();render();
+});
+
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  let toastKey;
+  const f=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));
+  if(Object.values(f).some(v=>!v))return;
+  if(e.target.id==='createForm'){
+    const roles=[...new Set(f.roles.split(',').map(r=>r.trim()).filter(Boolean))];
+    if(!roles.length)return;
+    state.mine.unshift({...f,id:'p'+Date.now(),roles,votes:0,stage:'Idea',stack:[],summary:f.solution});
+    state.tab='showcase';Object.assign(filter,{q:'',faculty:'',track:'',sort:'new'});$('search').value='';
+    toastKey='published';
+  }else{state.applied.push(e.target.dataset.id);toastKey='saved'}
+  save();$('modal').close();render();toast(t(toastKey));
+});
+
+
+$('search').addEventListener('input',e=>{filter.q=e.target.value;renderLists()});
+['faculty','track','sort'].forEach(k=>$(k).addEventListener('change',e=>{filter[k]=e.target.value;renderLists()}));
+$('modal').addEventListener('close',()=>{if(inTg)tg.BackButton?.hide()});
+
+$('contact').addEventListener('click',e=>{if(inTg){e.preventDefault();tg.openTelegramLink(e.currentTarget.href)}});
+if(inTg){tg.ready();tg.expand();tg.BackButton?.onClick(()=>$('modal').close())}
+render();
+</script>
+</body>
+</html>
